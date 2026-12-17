@@ -56,70 +56,95 @@ AgentMemory implements four interchangeable memory architectures under a unified
 
 ---
 
-## Getting Started (Backend)
+## Quickstart (One-Command Automatic Launch)
 
-### 1. Configure Environment
+Ensure **Docker**, **Python 3.12+** (`uv` recommended), and **Node.js 20+** (`npm`) are installed, then run:
+
 ```bash
-cp .env.example .env
+git clone https://github.com/Omii-004/AgentMemory.git
+cd AgentMemory
+./start.sh
 ```
 
-### 2. Launch PostgreSQL + pgvector
-```bash
-docker compose up -d
-```
+What `./start.sh` automates for you:
+1. Verifies Docker, Node, npm, and Python prerequisites.
+2. Creates `.env` from `.env.example` if missing.
+3. Creates `backend/.venv` and installs backend/frontend dependencies on first run.
+4. Starts **PostgreSQL 16 + `pgvector`** via Docker Compose and waits for its healthcheck.
+5. Applies all **Alembic** database migrations (`alembic upgrade head`).
+6. Launches **FastAPI (`:8000`)** and **Vite (`:5173`)**, writes logs to `logs/`, and shuts both servers down cleanly on `Ctrl+C`.
 
-### 3. Set Up Virtual Environment
-```bash
-cd backend
-uv venv --python 3.12
-source .venv/bin/activate
-uv pip install -e ".[dev]"
-```
-
-### 4. Run Database Migrations
-```bash
-alembic upgrade head
-```
-
-### 5. Start the API Server
-```bash
-uvicorn app.main:app --reload
-```
-
-* **API Root:** http://127.0.0.1:8000/
+* **Web App:** http://localhost:5173/
 * **Interactive Swagger Docs:** http://127.0.0.1:8000/docs
 * **Health Check:** http://127.0.0.1:8000/health
+* **Full Walkthrough:** See [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 
-### 6. Run Backend Tests & Quality Checks
-```bash
-cd backend
-.venv/bin/pytest -v
-.venv/bin/mypy app
-.venv/bin/ruff check app tests
-```
+> **Optional flag:** Run `./start.sh --stop-db` if you also want the PostgreSQL container stopped automatically when pressing `Ctrl+C`.
 
 ---
 
-## Getting Started (Frontend)
+## Manual Setup
 
-With PostgreSQL and the FastAPI backend running on `:8000`:
+If you prefer running each service manually in separate terminals:
 
-### 1. Install Dependencies & Start Dev Server
-```bash
-cd frontend
-npm install
-npm run dev
-```
+### 1. Backend Setup
 
-* **Web App:** http://localhost:5173/ (Vite automatically proxies `/api` and `/health` to `http://127.0.0.1:8000`)
+1. **Configure Environment:**
+   ```bash
+   cp .env.example .env
+   ```
 
-### 2. Run Frontend Checks & Tests
-```bash
-cd frontend
-npm run lint
-npm run build
-npm test
-```
+2. **Launch PostgreSQL + pgvector:**
+   ```bash
+   docker compose up -d
+   ```
+
+3. **Set Up Virtual Environment & Install Dependencies:**
+   ```bash
+   cd backend
+   uv venv --python 3.12
+   source .venv/bin/activate
+   uv pip install -e ".[dev]"
+   ```
+
+4. **Run Database Migrations:**
+   ```bash
+   alembic upgrade head
+   ```
+
+5. **Start the API Server:**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+   * **API Root:** http://127.0.0.1:8000/
+   * **Interactive Swagger Docs:** http://127.0.0.1:8000/docs
+   * **Health Check:** http://127.0.0.1:8000/health
+
+6. **Run Backend Tests & Quality Checks:** *(from `backend/`)*
+   ```bash
+   .venv/bin/pytest -v
+   .venv/bin/mypy app
+   .venv/bin/ruff check app tests
+   ```
+
+### 2. Frontend Setup
+
+With PostgreSQL and the FastAPI backend running on `:8000`, open a second terminal:
+
+1. **Install Dependencies & Start Dev Server:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   * **Web App:** http://localhost:5173/ (Vite automatically proxies `/api` and `/health` to `http://127.0.0.1:8000`)
+
+2. **Run Frontend Checks & Tests:** *(from `frontend/`)*
+   ```bash
+   npm run lint
+   npm run build
+   npm test
+   ```
 
 ---
 
@@ -127,16 +152,19 @@ npm test
 
 ```text
 AgentMemory/
+├── start.sh                        # One-command automatic launcher (DB + migrations + backend + frontend)
 ├── docker-compose.yml              # PostgreSQL 16 + pgvector container
 ├── .env.example                    # Environment variable template
-├── README.md                       # Project documentation
+├── README.md                       # Project overview & quickstart
+├── docs/
+│   └── USER_GUIDE.md               # Complete platform & research user guide
 ├── CHANGELOG.md                    # Release and hardening history
 ├── SECURITY.md                     # Security policy, implemented controls, and roadmap
 ├── backend/
 │   ├── pyproject.toml              # Python 3.12 dependencies, ruff, mypy, pytest config
 │   ├── alembic.ini                 # Database migration config
 │   ├── migrations/                 # Alembic async migration versions
-│   ├── tests/                      # Unit, memory architecture, security & E2E benchmark tests (21 tests)
+│   ├── tests/                      # Unit, memory architecture, security & E2E benchmark tests
 │   └── app/
 │       ├── main.py                 # FastAPI entrypoint, CORS, AM_ERR_* exception handlers
 │       ├── core/                   # Config, native bcrypt/JWT security, safe logging, exceptions
@@ -157,7 +185,7 @@ AgentMemory/
     └── src/
         ├── app/                    # AppProviders (QueryClient, ToastContainer) & AppRouter
         ├── components/             # Auth route guards, AppShell/Sidebar/Topbar, shared UI primitives
-        ├── features/               # Auth pages, Dashboard, Projects list & 6-tab Project Detail workspace
+        ├── features/               # Auth, Dashboard, Projects, Memory Lab/Inspector, Benchmark Studio, Analytics & Reports
         ├── lib/                    # Formatting and UI utility helpers
         ├── services/               # Centralized API client (AM_ERR_* & 401 handling) + typed resource services
         ├── stores/                 # Zustand auth & workspace state stores
