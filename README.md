@@ -60,26 +60,19 @@ AgentMemory implements four interchangeable memory architectures under a unified
 
 Ensure **Docker**, **Python 3.12+** (`uv` recommended), and **Node.js 20+** (`npm`) are installed, then run:
 
+**Linux / macOS:**
 ```bash
 git clone https://github.com/Omii-004/AgentMemory.git
 cd AgentMemory
 ./start.sh
 ```
 
-What `./start.sh` automates for you:
-1. Verifies Docker, Node, npm, and Python prerequisites.
-2. Creates `.env` from `.env.example` if missing.
-3. Creates `backend/.venv` and installs backend/frontend dependencies on first run.
-4. Starts **PostgreSQL 16 + `pgvector`** via Docker Compose and waits for its healthcheck.
-5. Applies all **Alembic** database migrations (`alembic upgrade head`).
-6. Launches **FastAPI (`:8000`)** and **Vite (`:5173`)**, writes logs to `logs/`, and shuts both servers down cleanly on `Ctrl+C`.
-
-* **Web App:** http://localhost:5173/
-* **Interactive Swagger Docs:** http://127.0.0.1:8000/docs
-* **Health Check:** http://127.0.0.1:8000/health
-* **Full Walkthrough:** See [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-
-> **Optional flag:** Run `./start.sh --stop-db` if you also want the PostgreSQL container stopped automatically when pressing `Ctrl+C`.
+**Windows (PowerShell / Command Prompt):**
+```powershell
+git clone https://github.com/Omii-004/AgentMemory.git
+cd AgentMemory
+.\start.bat
+```
 
 ---
 
